@@ -18,384 +18,377 @@ jobs:
         run: |
           set -e
           D=app/src/main/java/ro/buzz
-          mkdir -p $D app/src/main/res/values app/src/main/res/raw
-          if [ -f buzz.mp3 ]; then cp buzz.mp3 app/src/main/res/raw/buzz.mp3; fi
+          mkdir -p "$D" app/src/main/res/values app/src/main/res/raw
+          if [ -f buzz.mp3 ]; then
+            cp buzz.mp3 app/src/main/res/raw/buzz.mp3
+          fi
 
-          echo "android.useAndroidX=true" > gradle.properties
+          printf 'android.useAndroidX=true\n' > gradle.properties
 
-          cat <<'KT' > settings.gradle.kts
-pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-dependencyResolutionManagement { repositories { google(); mavenCentral() } }
-rootProject.name = "BuzzWA"
-include(":app")
-KT
+          printf '%s\n' \
+            'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }' \
+            'dependencyResolutionManagement { repositories { google(); mavenCentral() } }' \
+            'rootProject.name = "BuzzWA"' \
+            'include(":app")' > settings.gradle.kts
 
-          cat <<'KT' > build.gradle.kts
-plugins {
-    id("com.android.application") version "8.5.2" apply false
-    id("org.jetbrains.kotlin.android") version "1.9.24" apply false
-}
-KT
+          printf '%s\n' \
+            'plugins {' \
+            '    id("com.android.application") version "8.5.2" apply false' \
+            '    id("org.jetbrains.kotlin.android") version "1.9.24" apply false' \
+            '}' > build.gradle.kts
 
-          cat <<'KT' > app/build.gradle.kts
-plugins {
-    id("com.android.application")
-    id("org.jetbrains.kotlin.android")
-}
-android {
-    namespace = "ro.buzz"
-    compileSdk = 34
-    defaultConfig {
-        applicationId = "ro.buzz.whatsapp"
-        minSdk = 26
-        targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
-    }
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-    kotlinOptions { jvmTarget = "17" }
-}
-KT
+          printf '%s\n' \
+            'plugins {' \
+            '    id("com.android.application")' \
+            '    id("org.jetbrains.kotlin.android")' \
+            '}' \
+            'android {' \
+            '    namespace = "ro.buzz"' \
+            '    compileSdk = 34' \
+            '    defaultConfig {' \
+            '        applicationId = "ro.buzz.whatsapp"' \
+            '        minSdk = 26' \
+            '        targetSdk = 34' \
+            '        versionCode = 1' \
+            '        versionName = "1.0"' \
+            '    }' \
+            '    compileOptions {' \
+            '        sourceCompatibility = JavaVersion.VERSION_17' \
+            '        targetCompatibility = JavaVersion.VERSION_17' \
+            '    }' \
+            '    kotlinOptions { jvmTarget = "17" }' \
+            '}' > app/build.gradle.kts
 
-          cat <<'KT' > app/src/main/AndroidManifest.xml
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <uses-permission android:name="android.permission.VIBRATE" />
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <application
-        android:label="BuzzWA"
-        android:icon="@android:drawable/ic_dialog_alert"
-        android:theme="@style/AppTheme">
-        <activity android:name=".MainActivity" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
-        <activity
-            android:name=".BuzzActivity"
-            android:exported="false"
-            android:excludeFromRecents="true"
-            android:launchMode="singleTask" />
-        <service
-            android:name=".BuzzListenerService"
-            android:exported="true"
-            android:label="BuzzWA"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-    </application>
-</manifest>
-KT
+          printf '%s\n' \
+            '<?xml version="1.0" encoding="utf-8"?>' \
+            '<manifest xmlns:android="http://schemas.android.com/apk/res/android">' \
+            '    <uses-permission android:name="android.permission.VIBRATE" />' \
+            '    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />' \
+            '    <application' \
+            '        android:label="BuzzWA"' \
+            '        android:icon="@android:drawable/ic_dialog_alert"' \
+            '        android:theme="@style/AppTheme">' \
+            '        <activity android:name=".MainActivity" android:exported="true">' \
+            '            <intent-filter>' \
+            '                <action android:name="android.intent.action.MAIN" />' \
+            '                <category android:name="android.intent.category.LAUNCHER" />' \
+            '            </intent-filter>' \
+            '        </activity>' \
+            '        <activity' \
+            '            android:name=".BuzzActivity"' \
+            '            android:exported="false"' \
+            '            android:excludeFromRecents="true"' \
+            '            android:launchMode="singleTask" />' \
+            '        <service' \
+            '            android:name=".BuzzListenerService"' \
+            '            android:exported="true"' \
+            '            android:label="BuzzWA"' \
+            '            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">' \
+            '            <intent-filter>' \
+            '                <action android:name="android.service.notification.NotificationListenerService" />' \
+            '            </intent-filter>' \
+            '        </service>' \
+            '    </application>' \
+            '</manifest>' > app/src/main/AndroidManifest.xml
 
-          cat <<'KT' > app/src/main/res/values/themes.xml
-<resources>
-    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />
-</resources>
-KT
+          printf '%s\n' \
+            '<resources>' \
+            '    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar" />' \
+            '</resources>' > app/src/main/res/values/themes.xml
 
-          cat <<'KT' > $D/Buzzer.kt
-package ro.buzz
+          printf '%s\n' \
+            'package ro.buzz' \
+            '' \
+            'import android.content.Context' \
+            'import android.content.Intent' \
+            'import android.media.AudioAttributes' \
+            'import android.media.AudioFormat' \
+            'import android.media.AudioManager' \
+            'import android.media.AudioTrack' \
+            'import android.media.MediaPlayer' \
+            'import android.os.Build' \
+            'import android.os.Handler' \
+            'import android.os.Looper' \
+            'import android.os.VibrationEffect' \
+            'import android.os.Vibrator' \
+            'import android.os.VibratorManager' \
+            '' \
+            'object Buzzer {' \
+            '    private const val SR = 22050' \
+            '    private var player: MediaPlayer? = null' \
+            '    private var track: AudioTrack? = null' \
+            '    private var cache: ShortArray? = null' \
+            '    private val handler = Handler(Looper.getMainLooper())' \
+            '' \
+            '    fun buzz(context: Context, from: String? = null) {' \
+            '        val app = context.applicationContext' \
+            '        vibrate(app)' \
+            '        playSound(app)' \
+            '        try {' \
+            '            val i = Intent(app, BuzzActivity::class.java)' \
+            '                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)' \
+            '                .putExtra("from", from)' \
+            '            app.startActivity(i)' \
+            '        } catch (_: Exception) { }' \
+            '    }' \
+            '' \
+            '    private fun vibrate(ctx: Context) {' \
+            '        try {' \
+            '            val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) {' \
+            '                ctx.getSystemService(VibratorManager::class.java).defaultVibrator' \
+            '            } else {' \
+            '                @Suppress("DEPRECATION")' \
+            '                ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator' \
+            '            }' \
+            '            val p = longArrayOf(0, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 300)' \
+            '            v.vibrate(VibrationEffect.createWaveform(p, -1))' \
+            '        } catch (_: Exception) { }' \
+            '    }' \
+            '' \
+            '    private fun playSound(ctx: Context) {' \
+            '        val attrs = AudioAttributes.Builder()' \
+            '            .setUsage(AudioAttributes.USAGE_ALARM)' \
+            '            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)' \
+            '            .build()' \
+            '        try {' \
+            '            player?.release(); player = null' \
+            '            track?.release(); track = null' \
+            '' \
+            '            val resId = ctx.resources.getIdentifier("buzz", "raw", ctx.packageName)' \
+            '            if (resId != 0) {' \
+            '                val mp = MediaPlayer.create(ctx, resId, attrs, AudioManager.AUDIO_SESSION_ID_GENERATE)' \
+            '                if (mp != null) {' \
+            '                    mp.setOnCompletionListener { it.release(); if (player === it) player = null }' \
+            '                    player = mp' \
+            '                    mp.start()' \
+            '                    return' \
+            '                }' \
+            '            }' \
+            '' \
+            '            val data = cache ?: synth().also { cache = it }' \
+            '            val t = AudioTrack.Builder()' \
+            '                .setAudioAttributes(attrs)' \
+            '                .setAudioFormat(' \
+            '                    AudioFormat.Builder()' \
+            '                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)' \
+            '                        .setSampleRate(SR)' \
+            '                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)' \
+            '                        .build()' \
+            '                )' \
+            '                .setBufferSizeInBytes(data.size * 2)' \
+            '                .setTransferMode(AudioTrack.MODE_STATIC)' \
+            '                .build()' \
+            '            t.write(data, 0, data.size)' \
+            '            t.play()' \
+            '            track = t' \
+            '            handler.postDelayed({ if (track === t) { t.release(); track = null } }, 2500)' \
+            '        } catch (_: Exception) { }' \
+            '    }' \
+            '' \
+            '    private fun synth(): ShortArray {' \
+            '        val dur = 1.6' \
+            '        val n = (SR * dur).toInt()' \
+            '        val out = ShortArray(n)' \
+            '        var phase = 0.0' \
+            '        val rnd = java.util.Random(7)' \
+            '        for (i in 0 until n) {' \
+            '            val t = i.toDouble() / SR' \
+            '            val f = 110.0 + 40.0 * Math.sin(2 * Math.PI * 9 * t)' \
+            '            phase += 2 * Math.PI * f / SR' \
+            '            val saw = (phase / Math.PI) % 2.0 - 1.0' \
+            '            val gate = if (Math.sin(2 * Math.PI * 28 * t) > -0.2) 1.0 else 0.15' \
+            '            val noise = rnd.nextDouble() * 2 - 1' \
+            '            val env = minOf(1.0, t * 40) * Math.pow(1.0 - t / dur, 0.6)' \
+            '            val v = (saw * 0.7 + noise * 0.3) * gate * env' \
+            '            out[i] = (v * 30000).toInt().coerceIn(-32768, 32767).toShort()' \
+            '        }' \
+            '        return out' \
+            '    }' \
+            '}' > "$D/Buzzer.kt"
 
-import android.content.Context
-import android.content.Intent
-import android.media.AudioAttributes
-import android.media.AudioFormat
-import android.media.AudioManager
-import android.media.AudioTrack
-import android.media.MediaPlayer
-import android.os.Build
-import android.os.Handler
-import android.os.Looper
-import android.os.VibrationEffect
-import android.os.Vibrator
-import android.os.VibratorManager
+          printf '%s\n' \
+            'package ro.buzz' \
+            '' \
+            'import android.app.Notification' \
+            'import android.service.notification.NotificationListenerService' \
+            'import android.service.notification.StatusBarNotification' \
+            '' \
+            'class BuzzListenerService : NotificationListenerService() {' \
+            '    private var lastSig = ""' \
+            '    private var lastAt = 0L' \
+            '' \
+            '    override fun onNotificationPosted(sbn: StatusBarNotification) {' \
+            '        if (sbn.packageName != "com.whatsapp" && sbn.packageName != "com.whatsapp.w4b") return' \
+            '        val n = sbn.notification' \
+            '        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return' \
+            '' \
+            '        val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: return' \
+            '        val from = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()' \
+            '        val keyword = getSharedPreferences("buzz", MODE_PRIVATE).getString("keyword", "!buzz") ?: "!buzz"' \
+            '        if (keyword.isBlank() || !text.contains(keyword, ignoreCase = true)) return' \
+            '' \
+            '        val sig = sbn.key + "|" + n.`when` + "|" + text' \
+            '        val now = System.currentTimeMillis()' \
+            '        if (sig == lastSig || now - lastAt < 10000) return' \
+            '        lastSig = sig' \
+            '        lastAt = now' \
+            '' \
+            '        Buzzer.buzz(this, from)' \
+            '    }' \
+            '}' > "$D/BuzzListenerService.kt"
 
-object Buzzer {
-    private const val SR = 22050
-    private var player: MediaPlayer? = null
-    private var track: AudioTrack? = null
-    private var cache: ShortArray? = null
-    private val handler = Handler(Looper.getMainLooper())
+          printf '%s\n' \
+            'package ro.buzz' \
+            '' \
+            'import android.animation.ObjectAnimator' \
+            'import android.animation.ValueAnimator' \
+            'import android.app.Activity' \
+            'import android.graphics.Color' \
+            'import android.os.Bundle' \
+            'import android.view.Gravity' \
+            'import android.view.WindowManager' \
+            'import android.view.animation.LinearInterpolator' \
+            'import android.widget.FrameLayout' \
+            'import android.widget.LinearLayout' \
+            'import android.widget.TextView' \
+            '' \
+            'class BuzzActivity : Activity() {' \
+            '    override fun onCreate(savedInstanceState: Bundle?) {' \
+            '        super.onCreate(savedInstanceState)' \
+            '        setShowWhenLocked(true)' \
+            '        setTurnScreenOn(true)' \
+            '        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)' \
+            '' \
+            '        val from = intent.getStringExtra("from")' \
+            '        val root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#FFEB3B")) }' \
+            '        val box = LinearLayout(this).apply {' \
+            '            orientation = LinearLayout.VERTICAL' \
+            '            gravity = Gravity.CENTER' \
+            '        }' \
+            '        box.addView(TextView(this).apply {' \
+            '            text = "BUZZ!"' \
+            '            textSize = 64f' \
+            '            setTextColor(Color.parseColor("#7B0099"))' \
+            '            gravity = Gravity.CENTER' \
+            '        })' \
+            '        box.addView(TextView(this).apply {' \
+            '            text = if (from.isNullOrBlank()) "Cineva te-a buzzuit!" else "$from te-a buzzuit!"' \
+            '            textSize = 22f' \
+            '            setTextColor(Color.parseColor("#7B0099"))' \
+            '            gravity = Gravity.CENTER' \
+            '        })' \
+            '        root.addView(box, FrameLayout.LayoutParams(-1, -1))' \
+            '        root.setOnClickListener { finish() }' \
+            '        setContentView(root)' \
+            '' \
+            '        ObjectAnimator.ofFloat(box, "translationX", -45f, 45f).apply {' \
+            '            duration = 50' \
+            '            repeatCount = ValueAnimator.INFINITE' \
+            '            repeatMode = ValueAnimator.REVERSE' \
+            '            interpolator = LinearInterpolator()' \
+            '            start()' \
+            '        }' \
+            '        ObjectAnimator.ofFloat(box, "translationY", -30f, 30f).apply {' \
+            '            duration = 70' \
+            '            repeatCount = ValueAnimator.INFINITE' \
+            '            repeatMode = ValueAnimator.REVERSE' \
+            '            start()' \
+            '        }' \
+            '        root.postDelayed({ finish() }, 2500)' \
+            '    }' \
+            '}' > "$D/BuzzActivity.kt"
 
-    fun buzz(context: Context, from: String? = null) {
-        val app = context.applicationContext
-        vibrate(app)
-        playSound(app)
-        try {
-            val i = Intent(app, BuzzActivity::class.java)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
-                .putExtra("from", from)
-            app.startActivity(i)
-        } catch (_: Exception) { }
-    }
-
-    private fun vibrate(ctx: Context) {
-        try {
-            val v: Vibrator = if (Build.VERSION.SDK_INT >= 31) {
-                ctx.getSystemService(VibratorManager::class.java).defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                ctx.getSystemService(Context.VIBRATOR_SERVICE) as Vibrator
-            }
-            val p = longArrayOf(0, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 120, 60, 300)
-            v.vibrate(VibrationEffect.createWaveform(p, -1))
-        } catch (_: Exception) { }
-    }
-
-    private fun playSound(ctx: Context) {
-        val attrs = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_ALARM)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
-        try {
-            player?.release(); player = null
-            track?.release(); track = null
-
-            val resId = ctx.resources.getIdentifier("buzz", "raw", ctx.packageName)
-            if (resId != 0) {
-                val mp = MediaPlayer.create(ctx, resId, attrs, AudioManager.AUDIO_SESSION_ID_GENERATE)
-                if (mp != null) {
-                    mp.setOnCompletionListener { it.release(); if (player === it) player = null }
-                    player = mp
-                    mp.start()
-                    return
-                }
-            }
-
-            val data = cache ?: synth().also { cache = it }
-            val t = AudioTrack.Builder()
-                .setAudioAttributes(attrs)
-                .setAudioFormat(
-                    AudioFormat.Builder()
-                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                        .setSampleRate(SR)
-                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                        .build()
-                )
-                .setBufferSizeInBytes(data.size * 2)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .build()
-            t.write(data, 0, data.size)
-            t.play()
-            track = t
-            handler.postDelayed({ if (track === t) { t.release(); track = null } }, 2500)
-        } catch (_: Exception) { }
-    }
-
-    private fun synth(): ShortArray {
-        val dur = 1.6
-        val n = (SR * dur).toInt()
-        val out = ShortArray(n)
-        var phase = 0.0
-        val rnd = java.util.Random(7)
-        for (i in 0 until n) {
-            val t = i.toDouble() / SR
-            val f = 110.0 + 40.0 * Math.sin(2 * Math.PI * 9 * t)
-            phase += 2 * Math.PI * f / SR
-            val saw = (phase / Math.PI) % 2.0 - 1.0
-            val gate = if (Math.sin(2 * Math.PI * 28 * t) > -0.2) 1.0 else 0.15
-            val noise = rnd.nextDouble() * 2 - 1
-            val env = minOf(1.0, t * 40) * Math.pow(1.0 - t / dur, 0.6)
-            val v = (saw * 0.7 + noise * 0.3) * gate * env
-            out[i] = (v * 30000).toInt().coerceIn(-32768, 32767).toShort()
-        }
-        return out
-    }
-}
-KT
-
-          cat <<'KT' > $D/BuzzListenerService.kt
-package ro.buzz
-
-import android.app.Notification
-import android.service.notification.NotificationListenerService
-import android.service.notification.StatusBarNotification
-
-class BuzzListenerService : NotificationListenerService() {
-    private var lastSig = ""
-    private var lastAt = 0L
-
-    override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (sbn.packageName != "com.whatsapp" && sbn.packageName != "com.whatsapp.w4b") return
-        val n = sbn.notification
-        if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-
-        val text = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString() ?: return
-        val from = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()
-        val keyword = getSharedPreferences("buzz", MODE_PRIVATE).getString("keyword", "!buzz") ?: "!buzz"
-        if (keyword.isBlank() || !text.contains(keyword, ignoreCase = true)) return
-
-        val sig = sbn.key + "|" + n.`when` + "|" + text
-        val now = System.currentTimeMillis()
-        if (sig == lastSig || now - lastAt < 10000) return
-        lastSig = sig
-        lastAt = now
-
-        Buzzer.buzz(this, from)
-    }
-}
-KT
-
-          cat <<'KT' > $D/BuzzActivity.kt
-package ro.buzz
-
-import android.animation.ObjectAnimator
-import android.animation.ValueAnimator
-import android.app.Activity
-import android.graphics.Color
-import android.os.Bundle
-import android.view.Gravity
-import android.view.WindowManager
-import android.view.animation.LinearInterpolator
-import android.widget.FrameLayout
-import android.widget.LinearLayout
-import android.widget.TextView
-
-class BuzzActivity : Activity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setShowWhenLocked(true)
-        setTurnScreenOn(true)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-
-        val from = intent.getStringExtra("from")
-        val root = FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#FFEB3B")) }
-        val box = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            gravity = Gravity.CENTER
-        }
-        box.addView(TextView(this).apply {
-            text = "BUZZ!"
-            textSize = 64f
-            setTextColor(Color.parseColor("#7B0099"))
-            gravity = Gravity.CENTER
-        })
-        box.addView(TextView(this).apply {
-            text = if (from.isNullOrBlank()) "Cineva te-a buzzuit!" else "$from te-a buzzuit!"
-            textSize = 22f
-            setTextColor(Color.parseColor("#7B0099"))
-            gravity = Gravity.CENTER
-        })
-        root.addView(box, FrameLayout.LayoutParams(-1, -1))
-        root.setOnClickListener { finish() }
-        setContentView(root)
-
-        ObjectAnimator.ofFloat(box, "translationX", -45f, 45f).apply {
-            duration = 50
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
-            interpolator = LinearInterpolator()
-            start()
-        }
-        ObjectAnimator.ofFloat(box, "translationY", -30f, 30f).apply {
-            duration = 70
-            repeatCount = ValueAnimator.INFINITE
-            repeatMode = ValueAnimator.REVERSE
-            start()
-        }
-        root.postDelayed({ finish() }, 2500)
-    }
-}
-KT
-
-          cat <<'KT' > $D/MainActivity.kt
-package ro.buzz
-
-import android.app.Activity
-import android.content.Intent
-import android.net.Uri
-import android.os.Bundle
-import android.provider.Settings
-import android.text.InputType
-import android.widget.Button
-import android.widget.EditText
-import android.widget.LinearLayout
-import android.widget.ScrollView
-import android.widget.TextView
-import android.widget.Toast
-
-class MainActivity : Activity() {
-    private lateinit var status: TextView
-
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("buzz", MODE_PRIVATE)
-        val pad = (20 * resources.displayMetrics.density).toInt()
-
-        val col = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setPadding(pad, pad * 2, pad, pad)
-        }
-        fun label(s: String, size: Float = 16f) = TextView(this).apply {
-            text = s; textSize = size; setPadding(0, pad / 2, 0, 0)
-        }
-        fun btn(s: String, f: () -> Unit) = Button(this).apply {
-            text = s; setOnClickListener { f() }
-        }
-
-        col.addView(label("BuzzWA", 30f))
-        col.addView(label("Buzz ca pe Yahoo Messenger, pentru WhatsApp."))
-        status = label("")
-        col.addView(status)
-
-        col.addView(label("PRIMIRE (instalat pe telefonul care primeste buzz)", 14f))
-        val keyword = EditText(this).apply {
-            setText(prefs.getString("keyword", "!buzz")); hint = "Cuvant-cheie"
-        }
-        col.addView(keyword)
-        col.addView(btn("Salveaza cuvantul-cheie") {
-            prefs.edit().putString("keyword", keyword.text.toString().trim()).apply()
-            Toast.makeText(this, "Salvat", Toast.LENGTH_SHORT).show()
-        })
-        col.addView(btn("1. Activeaza accesul la notificari") {
-            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
-        })
-        col.addView(btn("2. Permite afisarea peste alte aplicatii") {
-            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))
-        })
-        col.addView(btn("3. Scoate de la optimizarea bateriei") {
-            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
-        })
-        col.addView(btn("Testeaza BUZZ") { Buzzer.buzz(this, "Test") })
-
-        col.addView(label("TRIMITERE", 14f))
-        val number = EditText(this).apply {
-            inputType = InputType.TYPE_CLASS_PHONE
-            hint = "Numar cu prefix, ex: 40712345678"
-            setText(prefs.getString("number", ""))
-        }
-        col.addView(number)
-        col.addView(btn("Trimite BUZZ pe WhatsApp") {
-            val digits = number.text.toString().filter { it.isDigit() }
-            if (digits.length < 8) {
-                Toast.makeText(this, "Numar invalid", Toast.LENGTH_SHORT).show()
-            } else {
-                val kw = keyword.text.toString().trim().ifEmpty { "!buzz" }
-                prefs.edit().putString("number", digits).putString("keyword", kw).apply()
-                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + digits + "?text=" + Uri.encode(kw))))
-            }
-        })
-        col.addView(label("Se deschide WhatsApp cu mesajul gata scris. Apasa Trimite."))
-
-        setContentView(ScrollView(this).apply { addView(col) })
-    }
-
-    override fun onResume() {
-        super.onResume()
-        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
-            ?.contains(packageName) == true
-        val overlay = Settings.canDrawOverlays(this)
-        status.text = "Acces notificari: " + (if (enabled) "ACTIV ✅" else "INACTIV ❌") +
-            "\nAfisare peste aplicatii: " + (if (overlay) "ACTIV ✅" else "INACTIV ❌")
-    }
-}
-KT
+          printf '%s\n' \
+            'package ro.buzz' \
+            '' \
+            'import android.app.Activity' \
+            'import android.content.Intent' \
+            'import android.net.Uri' \
+            'import android.os.Bundle' \
+            'import android.provider.Settings' \
+            'import android.text.InputType' \
+            'import android.widget.Button' \
+            'import android.widget.EditText' \
+            'import android.widget.LinearLayout' \
+            'import android.widget.ScrollView' \
+            'import android.widget.TextView' \
+            'import android.widget.Toast' \
+            '' \
+            'class MainActivity : Activity() {' \
+            '    private lateinit var status: TextView' \
+            '' \
+            '    override fun onCreate(savedInstanceState: Bundle?) {' \
+            '        super.onCreate(savedInstanceState)' \
+            '        val prefs = getSharedPreferences("buzz", MODE_PRIVATE)' \
+            '        val pad = (20 * resources.displayMetrics.density).toInt()' \
+            '' \
+            '        val col = LinearLayout(this).apply {' \
+            '            orientation = LinearLayout.VERTICAL' \
+            '            setPadding(pad, pad * 2, pad, pad)' \
+            '        }' \
+            '        fun label(s: String, size: Float = 16f) = TextView(this).apply {' \
+            '            text = s; textSize = size; setPadding(0, pad / 2, 0, 0)' \
+            '        }' \
+            '        fun btn(s: String, f: () -> Unit) = Button(this).apply {' \
+            '            text = s; setOnClickListener { f() }' \
+            '        }' \
+            '' \
+            '        col.addView(label("BuzzWA", 30f))' \
+            '        col.addView(label("Buzz ca pe Yahoo Messenger, pentru WhatsApp."))' \
+            '        status = label("")' \
+            '        col.addView(status)' \
+            '' \
+            '        col.addView(label("PRIMIRE (instalat pe telefonul care primeste buzz)", 14f))' \
+            '        val keyword = EditText(this).apply {' \
+            '            setText(prefs.getString("keyword", "!buzz")); hint = "Cuvant-cheie"' \
+            '        }' \
+            '        col.addView(keyword)' \
+            '        col.addView(btn("Salveaza cuvantul-cheie") {' \
+            '            prefs.edit().putString("keyword", keyword.text.toString().trim()).apply()' \
+            '            Toast.makeText(this, "Salvat", Toast.LENGTH_SHORT).show()' \
+            '        })' \
+            '        col.addView(btn("1. Activeaza accesul la notificari") {' \
+            '            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))' \
+            '        })' \
+            '        col.addView(btn("2. Permite afisarea peste alte aplicatii") {' \
+            '            startActivity(Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION, Uri.parse("package:$packageName")))' \
+            '        })' \
+            '        col.addView(btn("3. Scoate de la optimizarea bateriei") {' \
+            '            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))' \
+            '        })' \
+            '        col.addView(btn("Testeaza BUZZ") { Buzzer.buzz(this, "Test") })' \
+            '' \
+            '        col.addView(label("TRIMITERE", 14f))' \
+            '        val number = EditText(this).apply {' \
+            '            inputType = InputType.TYPE_CLASS_PHONE' \
+            '            hint = "Numar cu prefix, ex: 40712345678"' \
+            '            setText(prefs.getString("number", ""))' \
+            '        }' \
+            '        col.addView(number)' \
+            '        col.addView(btn("Trimite BUZZ pe WhatsApp") {' \
+            '            val digits = number.text.toString().filter { it.isDigit() }' \
+            '            if (digits.length < 8) {' \
+            '                Toast.makeText(this, "Numar invalid", Toast.LENGTH_SHORT).show()' \
+            '            } else {' \
+            '                val kw = keyword.text.toString().trim().ifEmpty { "!buzz" }' \
+            '                prefs.edit().putString("number", digits).putString("keyword", kw).apply()' \
+            '                startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/" + digits + "?text=" + Uri.encode(kw))))' \
+            '            }' \
+            '        })' \
+            '        col.addView(label("Se deschide WhatsApp cu mesajul gata scris. Apasa Trimite."))' \
+            '' \
+            '        setContentView(ScrollView(this).apply { addView(col) })' \
+            '    }' \
+            '' \
+            '    override fun onResume() {' \
+            '        super.onResume()' \
+            '        val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")' \
+            '            ?.contains(packageName) == true' \
+            '        val overlay = Settings.canDrawOverlays(this)' \
+            '        status.text = "Acces notificari: " + (if (enabled) "ACTIV ✅" else "INACTIV ❌") +' \
+            '            "\nAfisare peste aplicatii: " + (if (overlay) "ACTIV ✅" else "INACTIV ❌")' \
+            '    }' \
+            '}' > "$D/MainActivity.kt"
 
       - uses: actions/setup-java@v5
         with:
@@ -411,3 +404,4 @@ KT
           tag_name: v${{ github.run_number }}
           name: BuzzWA v${{ github.run_number }}
           files: app/build/outputs/apk/debug/app-debug.apk
+
